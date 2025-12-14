@@ -4,9 +4,9 @@ import com.example.noteapp.base.BaseViewModel
 import com.example.noteapp.domain.Character
 import com.example.noteapp.repository.characters.CharactersRepository
 
-class MainViewModel(
+class CharacterViewModel(
 	private val charactersRepository: CharactersRepository,
-) : BaseViewModel<MainState>(MainState()) {
+) : BaseViewModel<CharacterState>(CharacterState()) {
 	
 	init {
 		loadCharacters()
@@ -16,10 +16,10 @@ class MainViewModel(
 		updateState { it.copy(isLoading = isLoading) }
 	}
 	
-	fun onIntent(intent: MainIntent) {
+	fun onIntent(intent: CharacterIntent) {
 		when (intent) {
-			is MainIntent.CharacterClick -> saveCharacter(intent.character)
-			is MainIntent.LoadCharacters -> loadCharacters()
+			is CharacterIntent.CharacterClick -> saveCharacter(intent.character)
+			is CharacterIntent.LoadCharacters -> loadCharacters()
 		}
 	}
 	

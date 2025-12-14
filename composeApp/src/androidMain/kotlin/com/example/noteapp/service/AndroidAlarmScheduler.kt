@@ -16,37 +16,39 @@ import kotlinx.datetime.toInstant
 import kotlin.time.ExperimentalTime
 
 class AndroidAlarmScheduler(private val context: Context) : AlarmScheduler {
-	
+
 	private val channelId = "alarm_channel"
-	
+
 	init {
 		createNotificationChannel()
 	}
-	
+
 	val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-	
+
 	@OptIn(ExperimentalTime::class)
 	@RequiresPermission(Manifest.permission.SCHEDULE_EXACT_ALARM)
 	override fun schedule(alarmModel: AlarmModel) {
-		val intent = Intent(context, AlarmReceiver::class.java).apply {
-			putExtra("alarm_description", alarmModel.description)
-			putExtra("alarm_id", alarmModel.id)
+		alarmModel.dates.forEach { date ->
+			val requestCode = alarmModel.id
+//			val requestCode = (alarmModel.id * 1000000L + date.toInstant(TimeZone.currentSystemDefault()).epochSeconds).toInt()
+			val intent = Intent(context, AlarmReceiver::class.java).apply {
+				putExtra("alarm_description", alarmModel.description)
+				putExtra("alarm_id", alarmModel.id)
+			}
+			val pendingIntent = PendingIntent.getBroadcast(
+				context,
+				requestCode,
+				intent,
+				PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+			)
+			alarmManager.setExactAndAllowWhileIdle(
+				AlarmManager.RTC_WAKEUP,
+				date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+				pendingIntent
+			)
 		}
-		
-		val pendingIntent = PendingIntent.getBroadcast(
-			context,
-			alarmModel.id,
-			intent,
-			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-		)
-		
-		alarmManager.setExactAndAllowWhileIdle(
-			AlarmManager.RTC_WAKEUP,
-			alarmModel.date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-			pendingIntent
-		)
 	}
-	
+
 	override fun cancel(alarmId: Int) {
 		val intent = Intent(context, AlarmReceiver::class.java)
 		val pendingIntent = PendingIntent.getBroadcast(
@@ -57,7 +59,7 @@ class AndroidAlarmScheduler(private val context: Context) : AlarmScheduler {
 		)
 		alarmManager.cancel(pendingIntent)
 	}
-	
+
 	private fun createNotificationChannel() {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			val name = "Alarm Channel"

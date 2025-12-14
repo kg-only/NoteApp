@@ -13,7 +13,7 @@ import com.example.noteapp.ui.base.ContainerWithLoading
 
 @Composable
 fun InfoScreen() {
-	val infoViewModel: InfoViewModel = ViewModelInjector.infoViewModel
+	val infoViewModel: InfoViewModel = ViewModelInjector().infoViewModel
 	val state by infoViewModel.state.collectAsState()
 	
 	ContainerWithLoading(isLoading = state.isLoading) {

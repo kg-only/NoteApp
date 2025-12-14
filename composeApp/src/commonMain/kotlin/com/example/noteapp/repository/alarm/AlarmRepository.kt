@@ -4,10 +4,12 @@ import com.example.noteapp.domain.AlarmModel
 import kotlinx.coroutines.flow.Flow
 
 interface AlarmRepository {
-	
+
 	fun getAllAlarms(): Flow<List<AlarmModel>>
 	suspend fun addAlarm(alarmModel: AlarmModel)
 	suspend fun removeAlarm(alarmId: Int)
 	suspend fun deleteAll()
 	suspend fun updateAlarmActivity(alarm: AlarmModel)
+	fun saveAlarm(alarm: AlarmModel)
+	fun getSavedAlarm(): AlarmModel?
 }

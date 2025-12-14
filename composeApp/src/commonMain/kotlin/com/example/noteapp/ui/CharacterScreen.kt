@@ -21,21 +21,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.noteapp.di.ViewModelInjector
-import com.example.noteapp.presentation.main.MainIntent
-import com.example.noteapp.presentation.main.MainState
-import com.example.noteapp.presentation.main.MainViewModel
+import com.example.noteapp.presentation.main.CharacterIntent
+import com.example.noteapp.presentation.main.CharacterState
+import com.example.noteapp.presentation.main.CharacterViewModel
 import com.example.noteapp.ui.base.ContainerWithLoading
 
 @Composable
-fun MainScreen(onCharacterClick: () -> Unit) {
-	val mainViewModel: MainViewModel = ViewModelInjector.mainViewModel
-	val state by mainViewModel.state.collectAsState()
+fun CharacterScreen(onCharacterClick: () -> Unit) {
+	val characterViewModel: CharacterViewModel = ViewModelInjector().characterViewModel
+	val state by characterViewModel.state.collectAsState()
 	val listState = rememberLazyListState()
 	
 	OnLoadMore(
 		listState = listState,
 		state = state,
-		onLoadMore = { mainViewModel.onIntent(MainIntent.LoadCharacters) }
+		onLoadMore = { characterViewModel.onIntent(CharacterIntent.LoadCharacters) }
 	)
 	
 	ContainerWithLoading(isLoading = state.isLoading) {
@@ -47,7 +47,7 @@ fun MainScreen(onCharacterClick: () -> Unit) {
 						.clip(RoundedCornerShape(16.dp))
 						.background(Color.Green)
 						.clickable {
-							mainViewModel.onIntent(MainIntent.CharacterClick(item))
+							characterViewModel.onIntent(CharacterIntent.CharacterClick(item))
 							onCharacterClick()
 						}
 				) {
@@ -64,7 +64,7 @@ fun MainScreen(onCharacterClick: () -> Unit) {
 
 
 @Composable
-private fun OnLoadMore(listState: LazyListState, state: MainState, onLoadMore: () -> Unit) {
+private fun OnLoadMore(listState: LazyListState, state: CharacterState, onLoadMore: () -> Unit) {
 	LaunchedEffect(listState, state.characters.size) {
 		snapshotFlow {
 			val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0

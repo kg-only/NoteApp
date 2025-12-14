@@ -6,29 +6,40 @@ import kotlinx.coroutines.flow.firstOrNull
 
 class AlarmRepositoryImpl(private val scheduler: AlarmScheduler, private val dao: AlarmsDao) :
 	AlarmRepository {
-	
+
+	private var alarm: AlarmModel? = null
+
 	override fun getAllAlarms() = dao.getAll()
 	override suspend fun addAlarm(alarmModel: AlarmModel) {
-		println("### alarm $alarmModel")
 		dao.insert(alarmModel)
 		scheduler.schedule(alarmModel)
 	}
-	
+
 	override suspend fun removeAlarm(alarmId: Int) {
 		dao.deleteById(alarmId)
 		scheduler.cancel(alarmId)
 	}
-	
+
 	override suspend fun deleteAll() {
 		dao.getAll().firstOrNull()?.let { alarms ->
 			alarms.forEach { scheduler.cancel(it.id) }
 		}
 		dao.deleteAll()
 	}
-	
+
 	override suspend fun updateAlarmActivity(alarm: AlarmModel) {
 		dao.updateAlarm(alarm)
 		if (alarm.isActive) scheduler.schedule(alarm)
 		else scheduler.cancel(alarm.id)
+	}
+
+	override fun saveAlarm(alarm: AlarmModel) {
+		this.alarm = alarm
+	}
+
+	override fun getSavedAlarm(): AlarmModel? {
+		val data = alarm
+		alarm = null
+		return data
 	}
 }

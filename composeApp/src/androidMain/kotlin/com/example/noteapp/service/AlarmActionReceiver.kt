@@ -22,17 +22,18 @@ class AlarmActionReceiver : BroadcastReceiver() {
 		CoroutineScope(Dispatchers.IO).launch {
 			when (intent.action) {
 				"ACTION_SNOOZE" -> {
-					val alarm = dao.getById(alarmId)
-					val newDate = LocalDateTime(
-						hour = alarm.date.hour,
-						month = alarm.date.month,
-						minute = alarm.date.minute,
-						year = alarm.date.year,
-						day = alarm.date.day,
-						second = alarm.date.second + 10,
-						nanosecond = alarm.date.nanosecond,
-					)
-					scheduler.schedule(alarm.copy(date = newDate))
+//					val alarm = dao.getById(alarmId)
+//					val firstDate = alarm.dates.first()
+//					val newDate = LocalDateTime(
+//						hour = firstDate.hour,
+//						month = firstDate.month,
+//						minute = firstDate.minute,
+//						year = firstDate.year,
+//						day = firstDate.day,
+//						second = firstDate.second + 10,
+//						nanosecond = firstDate.nanosecond,
+//					)
+//					scheduler.schedule(alarm.copy(date = newDate))
 				}
 				
 				"ACTION_DISMISS" -> {
