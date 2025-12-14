@@ -8,12 +8,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 
 @Composable
-fun SnackbarExample(snackBarError: String?) {
+fun Snackbar(snackBarError: String?) {
 	val snackbarHostState = remember { SnackbarHostState() }
 
 	// launch in coroutine
 	LaunchedEffect(snackBarError) {
-		if (!snackBarError.isNullOrBlank()) {
+		if (snackBarError != null) {
 			snackbarHostState.showSnackbar(
 				message = snackBarError,
 				duration = SnackbarDuration.Short

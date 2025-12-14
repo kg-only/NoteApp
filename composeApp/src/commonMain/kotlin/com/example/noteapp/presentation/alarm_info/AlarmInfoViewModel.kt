@@ -103,8 +103,7 @@ class AlarmInfoViewModel(
 		val alarm = stateValue.alarm ?: return
 		val description = stateValue.description ?: ""
 		val editedAlarm = alarm.copy(dates = selectedDates, description = description)
-		repository.removeAlarm(alarm.id)
-		repository.addAlarm(editedAlarm)
+		repository.replaceAlarm(editedAlarm)
 		navigateBack()
 	}
 
@@ -112,7 +111,7 @@ class AlarmInfoViewModel(
 		val selectedDates = getResultDates() ?: return
 		val description = stateValue.description ?: ""
 		val alarmModel = AlarmModel(dates = selectedDates, description = description)
-		repository.addAlarm(alarmModel)
+		repository.replaceAlarm(alarmModel)
 		navigateBack()
 	}
 
@@ -135,9 +134,7 @@ class AlarmInfoViewModel(
 		updateState { it.copy(snackBarError = error) }
 		delay(200)
 		updateState { it.copy(snackBarError = null) } //clear after showing
-
 	}
-
 
 	private fun navigateBack() = updateState { it.copy(isPop = true) }
 }

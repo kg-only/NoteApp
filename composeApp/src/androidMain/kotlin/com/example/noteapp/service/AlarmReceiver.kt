@@ -16,24 +16,38 @@ import android.os.VibratorManager
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.example.noteapp.repository.alarm.AlarmRepository
+import com.example.noteapp.repository.alarm.AlarmScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 class AlarmReceiver : BroadcastReceiver() {
-	
+
+	@OptIn(ExperimentalTime::class)
 	@RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
 	override fun onReceive(context: Context, intent: Intent?) {
+
 		val alarmId = intent?.getIntExtra("alarm_id", -1) ?: return
-		
-		showCountdownNotification(context, alarmId)
+		val alarmDescription = intent.getStringExtra("alarm_description") ?: ""
+		val alarmDateMillis = intent.getLongExtra("alarm_date_millis", -1)
+
+		showCountdownNotification(context, alarmId, alarmDescription)
 		triggerVibration(context)
 		playAlarmSound(context)
 		wakeScreen(context)
+//		rescheduleNextAlarm(repository, scheduler, alarmId, alarmDateMillis)
 	}
-	
+
 	private fun triggerVibration(context: Context) {
 		val totalDurationMs = 3000L
 		val vibrateMs = 500L
 		val pauseMs = 500L
-		
+
 		// Build the pattern dynamically
 		val pattern = mutableListOf<Long>()
 		pattern.add(0L) // initial delay
@@ -45,18 +59,15 @@ class AlarmReceiver : BroadcastReceiver() {
 			pattern.add(pauseMs)
 			elapsed += pauseMs
 		}
-		
+
 		val repeatIndex = -1 // do not repeat infinitely
-		
+
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			val vibratorManager =
 				context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
 			val defaultVibrator = vibratorManager.defaultVibrator
 			defaultVibrator.vibrate(
-				VibrationEffect.createWaveform(
-					pattern.toLongArray(),
-					repeatIndex
-				)
+				VibrationEffect.createWaveform(pattern.toLongArray(), repeatIndex)
 			)
 		} else {
 			val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
@@ -68,20 +79,20 @@ class AlarmReceiver : BroadcastReceiver() {
 			}
 		}
 	}
-	
-	
+
+
 	private fun playAlarmSound(context: Context) {
 		val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
 			?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 		val ringtone = RingtoneManager.getRingtone(context, alarmUri)
 		ringtone?.play()
-		
+
 		// Stop after 3 seconds
 		Handler(Looper.getMainLooper()).postDelayed({
 			ringtone?.stop()
 		}, 3000)
 	}
-	
+
 	private fun wakeScreen(context: Context) {
 		val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 		val wakeLock = powerManager.newWakeLock(
@@ -91,12 +102,39 @@ class AlarmReceiver : BroadcastReceiver() {
 		wakeLock.acquire(3000) // Wake for 3 seconds
 		// Automatically releases after 3 seconds
 	}
-	
+
+	@OptIn(ExperimentalTime::class)
+	private fun rescheduleNextAlarm(
+		repository: AlarmRepository,
+		scheduler: AlarmScheduler,
+		alarmId: Int,
+		dateTimeMillis: Long
+	) {
+		CoroutineScope(Dispatchers.IO).launch {
+			val alarm = repository.getAlarmById(alarmId) ?: return@launch
+			val dateTime = Instant
+				.fromEpochMilliseconds(dateTimeMillis)
+				.toLocalDateTime(TimeZone.currentSystemDefault())
+
+			val newDates = alarm.dates.toMutableSet().apply {
+				this.find { it == dateTime }?.second?.plus(10)
+			}
+
+			val newAlarm = alarm.copy(dates = newDates)
+			repository.replaceAlarm(alarm)
+			scheduler.schedule(newAlarm)
+		}
+	}
+
 	@RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-	private fun showCountdownNotification(context: Context, alarmId: Int) {
+	private fun showCountdownNotification(
+		context: Context,
+		alarmId: Int,
+		alarmDescription: String
+	) {
 		val channelId = "alarm_channel"
 		val notificationManager = NotificationManagerCompat.from(context)
-		
+
 		// PendingIntents for buttons (optional)
 		val snoozeIntent = Intent(context, AlarmActionReceiver::class.java).apply {
 			action = "ACTION_SNOOZE"
@@ -106,7 +144,7 @@ class AlarmReceiver : BroadcastReceiver() {
 			context, alarmId * 100 + 1, snoozeIntent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
-		
+
 		val dismissIntent = Intent(context, AlarmActionReceiver::class.java).apply {
 			action = "ACTION_DISMISS"
 			putExtra("alarm_id", alarmId)
@@ -115,42 +153,18 @@ class AlarmReceiver : BroadcastReceiver() {
 			context, alarmId * 100 + 2, dismissIntent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
-		
+
 		val builder = NotificationCompat.Builder(context, channelId)
 			.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-			.setContentTitle("Alarm starting soon!")
-			.setContentText("Time left: 3 sec")
+			.setContentTitle(alarmDescription)
+			.setContentText(alarmDescription)
 			.setPriority(NotificationCompat.PRIORITY_HIGH)
 			.setAutoCancel(true)
 			.setOnlyAlertOnce(true)
 			.addAction(0, "Snooze", snoozePending)
 			.addAction(0, "Dismiss", dismissPending)
-		
+
 		// Show initial notification
 		notificationManager.notify(alarmId, builder.build())
-		
-		// Update countdown each second and remove after 3 sec
-		val handler = Handler(Looper.getMainLooper())
-		val startTime = System.currentTimeMillis()
-		val totalSeconds = 3
-		
-		val runnable = object : Runnable {
-			@RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-			override fun run() {
-				val elapsed = ((System.currentTimeMillis() - startTime) / 1000).toInt()
-				val secondsLeft = totalSeconds - elapsed
-				if (secondsLeft > 0) {
-					// Update notification text
-					val updatedBuilder = builder.setContentText("Time left: $secondsLeft sec")
-					notificationManager.notify(alarmId, updatedBuilder.build())
-					handler.postDelayed(this, 1000)
-				} else {
-					// Time's up — remove notification
-					notificationManager.cancel(alarmId)
-					handler.removeCallbacks(this)
-				}
-			}
-		}
-		handler.post(runnable)
 	}
 }

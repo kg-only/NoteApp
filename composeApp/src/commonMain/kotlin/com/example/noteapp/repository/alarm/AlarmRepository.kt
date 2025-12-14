@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
 interface AlarmRepository {
 
 	fun getAllAlarms(): Flow<List<AlarmModel>>
-	suspend fun addAlarm(alarmModel: AlarmModel)
+	suspend fun replaceAlarm(alarmModel: AlarmModel)
+	suspend fun getAlarmById(alarmId: Int): AlarmModel?
 	suspend fun removeAlarm(alarmId: Int)
 	suspend fun deleteAll()
 	suspend fun updateAlarmActivity(alarm: AlarmModel)

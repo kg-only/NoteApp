@@ -5,42 +5,49 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
 import com.example.noteapp.database.AlarmsDao
+import com.example.noteapp.repository.alarm.AlarmRepository
 import com.example.noteapp.repository.alarm.AlarmScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.java.KoinJavaComponent.inject
 import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 class AlarmActionReceiver : BroadcastReceiver() {
 	@OptIn(ExperimentalTime::class)
 	override fun onReceive(context: Context, intent: Intent?) {
-		val alarmId = intent?.getIntExtra("alarm_id", -1) ?: return
+		val alarmDateMillis = intent?.getLongExtra("alarm_date_millis", -1) ?: return
+		val alarmId = intent.getIntExtra("alarm_id", -1)
 		val scheduler: AlarmScheduler by inject(AlarmScheduler::class.java)
-		val dao: AlarmsDao by inject(AlarmsDao::class.java)
+		val repository: AlarmRepository by inject(AlarmsDao::class.java)
 		CoroutineScope(Dispatchers.IO).launch {
+			val alarm = repository.getAlarmById(alarmId) ?: return@launch
+			val dateTime = Instant
+				.fromEpochMilliseconds(alarmDateMillis)
+				.toLocalDateTime(TimeZone.currentSystemDefault())
+
 			when (intent.action) {
 				"ACTION_SNOOZE" -> {
-//					val alarm = dao.getById(alarmId)
-//					val firstDate = alarm.dates.first()
-//					val newDate = LocalDateTime(
-//						hour = firstDate.hour,
-//						month = firstDate.month,
-//						minute = firstDate.minute,
-//						year = firstDate.year,
-//						day = firstDate.day,
-//						second = firstDate.second + 10,
-//						nanosecond = firstDate.nanosecond,
-//					)
-//					scheduler.schedule(alarm.copy(date = newDate))
+					val newDates = alarm.dates.toMutableSet().apply {
+						this.find { it == dateTime }?.second?.plus(10)
+					}
+					val newAlarm = alarm.copy(dates = newDates)
+					repository.replaceAlarm(newAlarm)
+					scheduler.schedule(newAlarm)
 				}
-				
+
 				"ACTION_DISMISS" -> {
-					// отменяем — ничего не делаем или удаляем из репозитория
+					val newDates = alarm.dates.toMutableSet().apply {
+						this.remove(dateTime)
+					}
+					val isHasDates = newDates.isNotEmpty()
+					repository.replaceAlarm(alarm.copy(isActive = isHasDates))
 				}
 			}
-			
+
 			// удаляем уведомление
 			NotificationManagerCompat.from(context).cancel(alarmId)
 		}

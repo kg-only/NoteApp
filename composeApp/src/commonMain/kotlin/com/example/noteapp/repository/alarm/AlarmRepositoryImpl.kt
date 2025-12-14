@@ -10,10 +10,13 @@ class AlarmRepositoryImpl(private val scheduler: AlarmScheduler, private val dao
 	private var alarm: AlarmModel? = null
 
 	override fun getAllAlarms() = dao.getAll()
-	override suspend fun addAlarm(alarmModel: AlarmModel) {
+	override suspend fun replaceAlarm(alarmModel: AlarmModel) {
+		dao.deleteById(alarmModel.id)
 		dao.insert(alarmModel)
 		scheduler.schedule(alarmModel)
 	}
+
+	override suspend fun getAlarmById(alarmId: Int) = dao.getById(alarmId)
 
 	override suspend fun removeAlarm(alarmId: Int) {
 		dao.deleteById(alarmId)

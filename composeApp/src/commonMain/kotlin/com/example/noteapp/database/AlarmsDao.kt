@@ -16,7 +16,7 @@ interface AlarmsDao {
 	fun getAll(): Flow<List<AlarmModel>>
 	
 	@Query("SELECT * FROM alarms WHERE id = :alarmId")
-	suspend fun getById(alarmId: Int): AlarmModel
+	suspend fun getById(alarmId: Int): AlarmModel?
 	
 	@Query("DELETE FROM alarms WHERE id = :alarmId")
 	suspend fun deleteById(alarmId: Int)

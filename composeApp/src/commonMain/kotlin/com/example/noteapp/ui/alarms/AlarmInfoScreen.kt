@@ -41,7 +41,7 @@ import com.example.noteapp.di.ViewModelInjector
 import com.example.noteapp.platform.weekdayName
 import com.example.noteapp.presentation.alarm_info.AlarmInfoIntent
 import com.example.noteapp.ui.alarms.content.TimeWheelPicker
-import com.example.noteapp.ui.base.SnackbarExample
+import com.example.noteapp.ui.base.Snackbar
 import kotlinx.datetime.DayOfWeek
 import kotlin.time.ExperimentalTime
 
@@ -52,7 +52,7 @@ fun AlarmInfoScreen(onBack: () -> Unit) {
 	val state by viewModel.state.collectAsState()
 	var totalDrag by remember { mutableStateOf(0f) }
 
-	SnackbarExample(state.snackBarError)
+	Snackbar(state.snackBarError)
 	LaunchedEffect(state.isPop) { if (state.isPop) onBack() }
 
 	Column(
