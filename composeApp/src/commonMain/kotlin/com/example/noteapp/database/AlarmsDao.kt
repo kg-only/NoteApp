@@ -29,4 +29,7 @@ interface AlarmsDao {
 	
 	@Query("DELETE FROM alarms")
 	suspend fun deleteAll()
+
+	@Query("DELETE FROM sqlite_sequence WHERE name='alarms'")
+	suspend fun resetAutoIncrement()
 }

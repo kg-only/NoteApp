@@ -21,8 +21,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent?) {
 		val alarmDateMillis = intent?.getLongExtra("alarm_date_millis", -1) ?: return
 		val alarmId = intent.getIntExtra("alarm_id", -1)
-		val scheduler: AlarmScheduler by inject(AlarmScheduler::class.java)
-		val repository: AlarmRepository by inject(AlarmsDao::class.java)
+		val repository = inject<AlarmRepository>(AlarmRepository::class.java).value
+		val scheduler = inject<AlarmScheduler>(AlarmScheduler::class.java).value
 		CoroutineScope(Dispatchers.IO).launch {
 			val alarm = repository.getAlarmById(alarmId) ?: return@launch
 			val dateTime = Instant

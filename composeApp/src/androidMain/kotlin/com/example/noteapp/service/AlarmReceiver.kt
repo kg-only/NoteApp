@@ -20,9 +20,12 @@ import com.example.noteapp.repository.alarm.AlarmRepository
 import com.example.noteapp.repository.alarm.AlarmScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.koin.java.KoinJavaComponent.inject
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -31,16 +34,26 @@ class AlarmReceiver : BroadcastReceiver() {
 	@OptIn(ExperimentalTime::class)
 	@RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
 	override fun onReceive(context: Context, intent: Intent?) {
+		val pendingResult = goAsync()
+		val repository: AlarmRepository = inject<AlarmRepository>(AlarmRepository::class.java).value
+		val scheduler = inject<AlarmScheduler>(AlarmScheduler::class.java).value
 
-		val alarmId = intent?.getIntExtra("alarm_id", -1) ?: return
-		val alarmDescription = intent.getStringExtra("alarm_description") ?: ""
-		val alarmDateMillis = intent.getLongExtra("alarm_date_millis", -1)
+		val alarmId = intent?.getIntExtra("alarm_id", 0)
+		val alarmDescription = intent?.getStringExtra("alarm_description") ?: ""
+		val alarmDateMillis = intent?.getLongExtra("alarm_date_millis", 0)
+
+		if (alarmId == null || alarmDateMillis == null) {
+			pendingResult.finish()
+			return
+		}
 
 		showCountdownNotification(context, alarmId, alarmDescription)
 		triggerVibration(context)
 		playAlarmSound(context)
 		wakeScreen(context)
-//		rescheduleNextAlarm(repository, scheduler, alarmId, alarmDateMillis)
+		rescheduleNextAlarm(repository, scheduler, alarmId, alarmDateMillis) {
+			pendingResult.finish()
+		}
 	}
 
 	private fun triggerVibration(context: Context) {
@@ -108,7 +121,8 @@ class AlarmReceiver : BroadcastReceiver() {
 		repository: AlarmRepository,
 		scheduler: AlarmScheduler,
 		alarmId: Int,
-		dateTimeMillis: Long
+		dateTimeMillis: Long,
+		onComplete: () -> Unit
 	) {
 		CoroutineScope(Dispatchers.IO).launch {
 			val alarm = repository.getAlarmById(alarmId) ?: return@launch
@@ -117,13 +131,14 @@ class AlarmReceiver : BroadcastReceiver() {
 				.toLocalDateTime(TimeZone.currentSystemDefault())
 
 			val newDates = alarm.dates.toMutableSet().apply {
-				this.find { it == dateTime }?.second?.plus(10)
+				this.find { it == dateTime }?.minute?.plus(1)
 			}
 
 			val newAlarm = alarm.copy(dates = newDates)
-			repository.replaceAlarm(alarm)
-			scheduler.schedule(newAlarm)
-		}
+			println("### newAlarm $newAlarm")
+//			repository.replaceAlarm(alarm)
+//			scheduler.schedule(newAlarm)
+		}.invokeOnCompletion { onComplete() }
 	}
 
 	@RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -150,7 +165,7 @@ class AlarmReceiver : BroadcastReceiver() {
 			putExtra("alarm_id", alarmId)
 		}
 		val dismissPending = PendingIntent.getBroadcast(
-			context, alarmId * 100 + 2, dismissIntent,
+			context, alarmId, dismissIntent,
 			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 		)
 

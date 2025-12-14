@@ -24,7 +24,7 @@ class AndroidAlarmScheduler(private val context: Context) : AlarmScheduler {
 			val dateInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
 			val intent = Intent(context, AlarmReceiver::class.java).apply {
 				putExtra("alarm_description", alarmModel.description)
-				putExtra("alarm_id", alarmModel.id)
+				putExtra("alarm_id", requestCode)
 				putExtra("alarm_date_millis", dateInMillis)
 			}
 			val pendingIntent = PendingIntent.getBroadcast(

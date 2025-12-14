@@ -28,6 +28,7 @@ class AlarmRepositoryImpl(private val scheduler: AlarmScheduler, private val dao
 			alarms.forEach { scheduler.cancel(it.id) }
 		}
 		dao.deleteAll()
+		dao.resetAutoIncrement()
 	}
 
 	override suspend fun updateAlarmActivity(alarm: AlarmModel) {
