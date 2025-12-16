@@ -1,4 +1,4 @@
-package com.example.noteapp.ui.alarms
+package com.example.noteapp.ui.screens.alarms
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.example.noteapp.di.ViewModelInjector
 import com.example.noteapp.platform.weekdayName
 import com.example.noteapp.presentation.alarm_info.AlarmInfoIntent
-import com.example.noteapp.ui.alarms.content.TimeWheelPicker
+import com.example.noteapp.ui.screens.alarms.content.TimeWheelPicker
 import com.example.noteapp.ui.base.Snackbar
 import kotlinx.datetime.DayOfWeek
 import kotlin.time.ExperimentalTime

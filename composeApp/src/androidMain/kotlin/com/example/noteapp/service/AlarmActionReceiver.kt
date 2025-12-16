@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
-import com.example.noteapp.database.AlarmsDao
 import com.example.noteapp.repository.alarm.AlarmRepository
 import com.example.noteapp.repository.alarm.AlarmScheduler
 import kotlinx.coroutines.CoroutineScope

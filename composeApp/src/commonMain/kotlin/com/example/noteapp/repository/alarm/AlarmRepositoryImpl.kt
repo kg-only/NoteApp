@@ -1,6 +1,6 @@
 package com.example.noteapp.repository.alarm
 
-import com.example.noteapp.database.AlarmsDao
+import com.example.noteapp.database.alarms.AlarmsDao
 import com.example.noteapp.domain.AlarmModel
 import kotlinx.coroutines.flow.firstOrNull
 

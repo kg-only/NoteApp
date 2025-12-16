@@ -1,4 +1,4 @@
-package com.example.noteapp.database
+package com.example.noteapp.database.alarms
 
 import androidx.room.TypeConverter
 import kotlinx.datetime.LocalDateTime

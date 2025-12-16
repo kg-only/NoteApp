@@ -1,4 +1,4 @@
-package com.example.noteapp.ui.alarms.content
+package com.example.noteapp.ui.screens.alarms.content
 
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.AnimationSpec

@@ -1,4 +1,4 @@
-package com.example.noteapp.ui
+package com.example.noteapp.ui.screens.character
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.noteapp.di.ViewModelInjector
 import com.example.noteapp.presentation.main.CharacterIntent
 import com.example.noteapp.presentation.main.CharacterState
@@ -29,8 +30,12 @@ import com.example.noteapp.ui.base.ContainerWithLoading
 @Composable
 fun CharacterScreen(onCharacterClick: () -> Unit) {
 	val characterViewModel: CharacterViewModel = ViewModelInjector().characterViewModel
-	val state by characterViewModel.state.collectAsState()
+	val state by characterViewModel.state.collectAsState(initial = CharacterState())
 	val listState = rememberLazyListState()
+
+    LaunchedEffect(Unit){
+        characterViewModel.onIntent(CharacterIntent.LoadCharacters)
+    }
 	
 	OnLoadMore(
 		listState = listState,
@@ -47,7 +52,6 @@ fun CharacterScreen(onCharacterClick: () -> Unit) {
 						.clip(RoundedCornerShape(16.dp))
 						.background(Color.Green)
 						.clickable {
-							characterViewModel.onIntent(CharacterIntent.CharacterClick(item))
 							onCharacterClick()
 						}
 				) {

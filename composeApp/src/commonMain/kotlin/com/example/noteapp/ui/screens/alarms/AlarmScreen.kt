@@ -1,4 +1,4 @@
-package com.example.noteapp.ui.alarms
+package com.example.noteapp.ui.screens.alarms
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

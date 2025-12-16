@@ -1,39 +1,58 @@
 package com.example.noteapp.presentation.main
 
 import com.example.noteapp.base.BaseViewModel
-import com.example.noteapp.domain.Character
 import com.example.noteapp.repository.characters.CharactersRepository
 
 class CharacterViewModel(
-	private val charactersRepository: CharactersRepository,
+    private val charactersRepository: CharactersRepository,
 ) : BaseViewModel<CharacterState>(CharacterState()) {
-	
-	init {
-		loadCharacters()
-	}
-	
-	override fun updateLoading(isLoading: Boolean) {
-		updateState { it.copy(isLoading = isLoading) }
-	}
-	
-	fun onIntent(intent: CharacterIntent) {
-		when (intent) {
-			is CharacterIntent.CharacterClick -> saveCharacter(intent.character)
-			is CharacterIntent.LoadCharacters -> loadCharacters()
-		}
-	}
-	
-	private fun loadCharacters() = launchWithLoading {
-		if (stateValue.allPages < stateValue.page) return@launchWithLoading
-		
-		val page = stateValue.page + 1
-		val response = charactersRepository.getCharacters(page)
-		val allPages = response.info.pages
-		val characters = stateValue.characters + response.results
-		updateState { it.copy(characters = characters, allPages = allPages, page = page) }
-	}
-	
-	private fun saveCharacter(character: Character) {
-		charactersRepository.saveCharacter(character)
-	}
+
+    init {
+//        loadCharacters()
+//        observeCharacters()
+    }
+
+    override fun updateLoading(isLoading: Boolean) {
+        updateState { it.copy(isLoading = isLoading) }
+    }
+
+    fun onIntent(intent: CharacterIntent) {
+        when (intent) {
+            is CharacterIntent.LoadCharacters -> loadCharacters()
+        }
+    }
+
+    private fun observeCharacters() {
+        launchWithoutLoading {
+            charactersRepository.getAllCharactersFromDao().collect { characters ->
+//                println("### aaaafafafafafaf")
+                updateState { it.copy(characters = characters) }
+            }
+        }
+
+        launchWithoutLoading {
+            charactersRepository.getInfoToDao().collect { info ->
+//                println("### aaaafafafafafaf3333333")
+                info?.let {
+//                    updateState { it.copy(allPages = it.allPages, page = it.page) }
+                }
+            }
+        }
+    }
+
+    private fun loadCharacters() = launchWithLoading {
+        println("### dddd loadCharacters")
+        if (stateValue.allPages < stateValue.page) return@launchWithLoading
+
+        val page = stateValue.page + 1
+        println("### dddd 2loadCharacters $page")
+
+        val response = charactersRepository.fetchCharacters(page)
+        val characters = stateValue.characters + response.results
+//        charactersRepository.saveCharactersToDao(characters)
+//        charactersRepository.saveInfoToDao(response.info)
+
+        updateState { it.copy(characters = characters, allPages = it.allPages, page = it.page) }
+
+    }
 }

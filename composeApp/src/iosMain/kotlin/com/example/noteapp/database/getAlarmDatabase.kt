@@ -1,16 +1,30 @@
 package com.example.noteapp.database
 
 import androidx.room.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.example.noteapp.database.Constants.DATABASE_NAME
-import platform.Foundation.NSHomeDirectory
+import com.example.noteapp.database.alarms.Database
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSUserDomainMask
 
-fun getAlarmDatabase(): AlarmsDatabase {
-	val dbFile = NSHomeDirectory() + "/$DATABASE_NAME"
-	return Room.databaseBuilder<AlarmsDatabase>(
-		name = dbFile,
-		factory = { AlarmsDatabase::class.instantiateImpl() }
-	)
-		.setDriver(BundledSQLiteDriver())
-		.build()
+fun getAlarmDatabase(): Database {
+    val dbFilePath = directory() + "/$DATABASE_NAME"
+    return Room.databaseBuilder<Database>(
+        name = dbFilePath,
+    )
+        .setDriver(androidx.sqlite.driver.bundled.BundledSQLiteDriver())
+        .build()
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun directory(): String {
+    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
+        directory = NSDocumentDirectory,
+        inDomain = NSUserDomainMask,
+        appropriateForURL = null,
+        create = false,
+        error = null,
+    )
+    return requireNotNull(documentDirectory?.path)
 }
