@@ -20,8 +20,6 @@ import com.example.noteapp.repository.alarm.AlarmRepository
 import com.example.noteapp.repository.alarm.AlarmScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -51,9 +49,25 @@ class AlarmReceiver : BroadcastReceiver() {
 		triggerVibration(context)
 		playAlarmSound(context)
 		wakeScreen(context)
-		rescheduleNextAlarm(repository, scheduler, alarmId, alarmDateMillis) {
-			pendingResult.finish()
-		}
+
+		CoroutineScope(Dispatchers.IO).launch {
+			println("### update $alarmId")
+
+			repository.getAlarmById(alarmId)?.let { alarm ->
+				val allDates = alarm.dates.toMutableList()
+				allDates.removeFirstOrNull() ?: return@launch
+
+				val alarmToReplace = alarm.copy(
+					dates = allDates.toSet(),
+					isActive = allDates.isNotEmpty()
+				)
+				repository.updateAlarm(alarmToReplace)
+			}
+		}.invokeOnCompletion { pendingResult.finish() }
+
+//		rescheduleNextAlarm(repository, scheduler, alarmId, alarmDateMillis) {
+//			pendingResult.finish()
+//		}
 	}
 
 	private fun triggerVibration(context: Context) {

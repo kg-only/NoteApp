@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.example.noteapp.domain.AlarmModel
 import kotlinx.coroutines.flow.Flow
 
@@ -22,7 +23,7 @@ interface AlarmsDao {
 	@Update
 	suspend fun updateAlarm(alarm: AlarmModel)
 	
-	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	@Upsert
 	suspend fun insert(alarm: AlarmModel)
 	
 	@Query("DELETE FROM alarms")

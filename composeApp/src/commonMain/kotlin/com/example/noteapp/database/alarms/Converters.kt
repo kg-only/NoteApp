@@ -5,18 +5,18 @@ import kotlinx.datetime.LocalDateTime
 
 class Converters {
 
-	// Convert Set<LocalDateTime> to String
 	@TypeConverter
-	fun fromLocalDateTimeSet(value: Set<LocalDateTime>?): String? {
-		return value?.joinToString(",") { it.toString() }
+	fun fromLocalDateTimeSet(value: Set<LocalDateTime>): String {
+		return value.joinToString("|") { it.toString() }
 	}
 
-	// Convert String back to Set<LocalDateTime>
 	@TypeConverter
-	fun toLocalDateTimeSet(value: String?): Set<LocalDateTime>? {
+	fun toLocalDateTimeSet(value: String): Set<LocalDateTime> {
+		if (value.isBlank()) return emptySet()
+
 		return value
-			?.split(",")
-			?.map { LocalDateTime.parse(it) }
-			?.toSet()
+			.split("|")
+			.map(LocalDateTime::parse)
+			.toSet()
 	}
 }

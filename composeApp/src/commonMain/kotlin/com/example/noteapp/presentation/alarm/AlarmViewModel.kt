@@ -2,7 +2,7 @@ package com.example.noteapp.presentation.alarm
 
 import com.example.noteapp.base.BaseViewModel
 import com.example.noteapp.repository.alarm.AlarmRepository
-import kotlinx.coroutines.flow.collectLatest
+import kotlin.time.ExperimentalTime
 
 class AlarmViewModel(
 	private val repository: AlarmRepository,
@@ -32,8 +32,11 @@ class AlarmViewModel(
 		}
 	}
 
+	@OptIn(ExperimentalTime::class)
 	private fun updateAlarmActivity(alarmId: Int) = launchWithoutLoading {
 		val alarm = stateValue.alarmModels.find { it.id == alarmId } ?: return@launchWithoutLoading
+		if (alarm.dates.isEmpty()) return@launchWithoutLoading
+		//показать ошибку что нужно выбрать новые даты
 		val updatedAlarm = alarm.copy(isActive = !alarm.isActive)
 		repository.updateAlarmActivity(updatedAlarm)
 	}

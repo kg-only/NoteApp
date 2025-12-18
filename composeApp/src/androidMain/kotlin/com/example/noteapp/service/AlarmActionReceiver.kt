@@ -34,7 +34,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
 						this.find { it == dateTime }?.second?.plus(10)
 					}
 					val newAlarm = alarm.copy(dates = newDates)
-					repository.replaceAlarm(newAlarm)
+					repository.updateAlarm(newAlarm)
 					scheduler.schedule(newAlarm)
 				}
 
@@ -43,7 +43,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
 						this.remove(dateTime)
 					}
 					val isHasDates = newDates.isNotEmpty()
-					repository.replaceAlarm(alarm.copy(isActive = isHasDates))
+					repository.updateAlarm(alarm.copy(isActive = isHasDates))
 				}
 			}
 

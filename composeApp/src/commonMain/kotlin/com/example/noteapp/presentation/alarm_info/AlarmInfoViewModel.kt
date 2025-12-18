@@ -103,15 +103,26 @@ class AlarmInfoViewModel(
 		val alarm = stateValue.alarm ?: return
 		val description = stateValue.description ?: ""
 		val editedAlarm = alarm.copy(dates = selectedDates, description = description)
-		repository.replaceAlarm(editedAlarm)
+		repository.updateAlarm(editedAlarm)
 		navigateBack()
 	}
 
 	private suspend fun addAlarm() {
-		val selectedDates = getResultDates() ?: return
+//		val selectedDates = getResultDates() ?: return
+
+		val selectedDates = setOf(
+			LocalDateTime(
+				date = stateValue.now.date,
+				time = LocalTime(hour = stateValue.selectedHour, minute = stateValue.selectedMinute -1 )
+			),
+		)
+
+
 		val description = stateValue.description ?: ""
-		val alarmModel = AlarmModel(dates = selectedDates, description = description)
-		repository.replaceAlarm(alarmModel)
+		val alarmModel =
+			AlarmModel(dates = selectedDates, datesConst = selectedDates, description = description)
+		println("### fffgf")
+		repository.addAlarm(alarmModel)
 		navigateBack()
 	}
 

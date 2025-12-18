@@ -8,6 +8,7 @@ import kotlinx.datetime.LocalDateTime
 data class AlarmModel(
 	@PrimaryKey(autoGenerate = true) val id: Int = 1,
 	val dates: Set<LocalDateTime>,
+	val datesConst: Set<LocalDateTime>,
 	val description: String,
 	val isActive: Boolean = true
 )
