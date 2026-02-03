@@ -11,17 +11,40 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1️⃣ Клонируем репозиторий
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # 2️⃣ Ставим JDK
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
+      # 3️⃣ Делаем gradlew исполняемым
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # 4️⃣ Кэшируем Gradle (ускоряет сборку)
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      # 5️⃣ Сборка debug APK
       - name: Build Debug APK
         run: ./gradlew assembleDebug
+
+      # 6️⃣ Запуск unit тестов
+      - name: Run Unit Tests
+        run: ./gradlew test
+
+      # 7️⃣ Проверка lint
+      - name: Run Lint
+        run: ./gradlew lint
