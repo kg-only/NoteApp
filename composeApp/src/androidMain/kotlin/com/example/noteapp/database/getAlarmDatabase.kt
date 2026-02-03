@@ -9,9 +9,10 @@ import com.example.noteapp.database.alarms.Database
 fun getAlarmDatabase(context: Context): Database {
 	val dbFile = context.getDatabasePath(DATABASE_NAME)
 	return Room.databaseBuilder<Database>(
-		context = context.applicationContext,
-		name = dbFile.absolutePath
-	)
-		.setDriver(BundledSQLiteDriver())
+        context = context.applicationContext,
+        name = dbFile.absolutePath
+    )
+        .setDriver(BundledSQLiteDriver())
+        .fallbackToDestructiveMigration(true)
 		.build()
 }

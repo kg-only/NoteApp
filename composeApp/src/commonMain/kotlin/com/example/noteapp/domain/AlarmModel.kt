@@ -6,7 +6,7 @@ import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "alarms")
 data class AlarmModel(
-	@PrimaryKey(autoGenerate = true) val id: Int = 1,
+	@PrimaryKey(autoGenerate = true) val id: Int = 0,
 	val dates: Set<LocalDateTime>,
 	val datesConst: Set<LocalDateTime>,
 	val description: String,

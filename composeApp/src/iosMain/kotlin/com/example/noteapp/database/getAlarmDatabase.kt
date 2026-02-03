@@ -14,6 +14,7 @@ fun getAlarmDatabase(): Database {
         name = dbFilePath,
     )
         .setDriver(androidx.sqlite.driver.bundled.BundledSQLiteDriver())
+        .fallbackToDestructiveMigration(true)
         .build()
 }
 

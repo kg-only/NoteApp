@@ -13,7 +13,7 @@ import com.example.noteapp.domain.Info
 
 @Database(
 	entities = [AlarmModel::class, Character::class, Info::class],
-	version = 2
+	version = 3
 )
 @TypeConverters(Converters::class)
 @ConstructedBy(DatabaseConstructor::class)
